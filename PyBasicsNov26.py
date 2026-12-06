@@ -239,16 +239,23 @@
 # print(max)
 
 #Given a list of numbers, return a new list containing only even numbers (no loops)
-l = [1,4,5,6,71,8,9,6]
-result = list(filter(lambda x: x%2==0, l))
-print(result)
+# l = [1,4,5,6,71,8,9,6]
+# result = list(filter(lambda x: x%2==0, l))
+# print(result)
 
 # #Keep numbers greater than 10
-l = [1,4,5,6,71,8,9,6,34]
-gt10 = list(filter(lambda x: x>10, l))
-print(gt10)
+# l = [1,4,5,6,71,8,9,6,34]
+# gt10 = list(filter(lambda x: x>10, l))
+# print(gt10)
 
 #Convert all numbers to squares (using map)
-l = [1,4,5,6,71,8,9,6,34]
-l1= list(map (lambda x: x*x, l) )
-print(l1)
+# l = [1,4,5,6,71,8,9,6,34]
+# l1= list(map (lambda x: x*x, l) )
+# print(l1)
+
+#From a list, square only even numbers
+# l = [1,4,5,6,71,8,9,6,34]
+# l1 = list(map( lambda x: x**2 if x%2==0 else x,l))
+# print(l1)
+
+#Given a number n, determine whether it is a Harshad number (number divisible by the sum of its digits)
