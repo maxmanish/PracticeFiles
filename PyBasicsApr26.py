@@ -337,7 +337,8 @@
 #         return 1
 #     else:
 #         return (dcount(n[:(l-1)]) + 1)
-# print(dcount("12345"))
+# n=input("Enter a number: ")
+# print(dcount(n))
 
 #Remove duplicate elements from a list (order should be preserved)
 # l=[3,5,8,9,2,1,6,8,3,22,5,72,4]
@@ -405,14 +406,14 @@
 #     print("\n")
 
 #Given a list, compress it into (element, count) format. Example: [a,a,b,b,b,c] → [('a',2),('b',3),('c',1)]
-lst = ['a','a','b','b','b','c']
-result = []
-count = 1
-for i in range(1, len(lst)):
-    if lst[i] == lst[i-1]:
-        count += 1
-    else:
-        result.append((lst[i-1], count))
-        count = 1
-result.append((lst[-1], count))
-print(result)
+# lst = ['a','a','b','b','b','c']
+# result = []
+# count = 1
+# for i in range(1, len(lst)):
+#     if lst[i] == lst[i-1]:
+#         count += 1
+#     else:
+#         result.append((lst[i-1], count))
+#         count = 1
+# result.append((lst[-1], count))
+# print(result)
