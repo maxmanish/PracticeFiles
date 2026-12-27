@@ -1,0 +1,9 @@
+101,Manish,80000
+102,Rahul,60000
+103,Amit,-5000
+104,Priya,45000
+105,Neha,ABC
+106,Sneha,90000
+107,Vijay,0
+108,Karan
+109,Anjali,75000

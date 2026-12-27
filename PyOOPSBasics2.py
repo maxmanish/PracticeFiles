@@ -1,101 +1,343 @@
+#24##################################################################################################################################
+
+
+
+#23B#################################################################################################################################
+# def validate_logs(filename):
+#     validation_results = []
+#     pass_count=0
+#     fail_count=0
+
+#     try:
+#         with open(filename,"r") as file:
+#             data = file.readlines()
+#     except FileNotFoundError as e:
+#         raise FileNotFoundError("Log file not found") from e
+#     total_records=len(data)
+
+#     for line_num, val in enumerate(data,start=1):
+#         log_id = None
+#         log_level = None
+#         try:
+#             items=val.strip().split(",")
+#             if len(items) != 3:
+#                 raise ValueError("Exactly three fields not present")
+#             log_id = int(items[0])
+#             log_level = items[1]
+#             message = items[2]
+#             if log_level not in ("INFO","WARNING","ERROR"):
+#                 raise ValueError("log_level must be INFO, WARNING, or ERROR")
+#             if message.strip() == "":
+#                 raise ValueError("message cannot be empty or contain only spaces")
+#         except ValueError as e:
+#             status = "FAIL"
+#             error_message=str(e)
+#             fail_count+=1
+#         else:
+#             status = "PASS"
+#             error_message=None
+#             pass_count+=1
+#         validation_results.append({"line_number":line_num,
+#                                    "log_id":log_id,
+#                                    "log_level":log_level,
+#                                    "status":status,
+#                                    "error_message":error_message})
+
+#     failed_line_numbers=[x["line_number"] for x in validation_results if x["status"]=="FAIL"]
+
+#     summary = {
+#         "total_records":total_records,
+#         "pass_count":pass_count,
+#         "fail_count":fail_count,
+#         "failed_line_numbers":failed_line_numbers
+#     }
+    
+#     return validation_results, summary
+
+# validation_results, summary = validate_logs("application_logs.txt")
+# print(validation_results,"\n")
+# print(summary,"\n")
+
+
+#23##################################################################################################################################
+# def validate_employee_file(filename):
+#     validation_results = []
+#     total_records=0
+#     pass_count=0
+#     error_count=0
+#     try:
+#         with open(filename,"r") as file:
+#             data = file.readlines()
+#     except FileNotFoundError as e:
+#         print(str(e))
+
+#     for line_sequence, val in enumerate(data, start=1):
+#         emp_id = None
+#         emp_name = None
+#         salary = None
+#         try:
+#             items=val.strip().split(",")
+#             if len(items) != 3:
+#                 raise ValueError("Exactly three fields not present")
+#             emp_id = int(items[0])
+#             name = items[1].strip()
+#             salary = int(items[2])
+#             if name == "":
+#                 raise ValueError("Employee name cannot be empty")
+#             if salary <= 0:
+#                 raise ValueError("Salary must be greater than zero")
+#         except (ValueError) as e:
+#             error_message = str(e)
+#             status = "ERROR"
+#             error_count+=1
+#         else:
+#             status = "PASS"
+#             pass_count+=1
+#             error_message = None
+#         finally:
+#             total_records+=1
+#             validation_results.append({"line_number":line_sequence,
+#                                        "emp_id":emp_id,
+#                                        "emp_name":name,
+#                                        "salary":salary,
+#                                        "status":status,
+#                                        "error_message":error_message})
+
+#     valid_employee_ids = [x["emp_id"] for x in validation_results if x["status"] == "PASS"]
+#     error_line_numbers = [x["line_number"] for x in validation_results if x["status"] == "ERROR"]
+#     summary = {
+#         "total_records":len(data), #total_records, #len(data) #line_sequence works but avoid
+#         "pass_count":pass_count,
+#         "error_count":error_count,
+#         "valid_employee_ids":valid_employee_ids,
+#         "error_line_numbers":error_line_numbers
+#     }
+#     return validation_results,summary
+
+# def calculate_total_salary(validation_results):
+#     total_salary = sum(
+#         x["salary"]
+#         for x in validation_results
+#         if x["status"] == "PASS"
+#     )
+#     return total_salary
+
+# validation_res,summ=validate_employee_file("employees.txt")
+# total_salary=calculate_total_salary(validation_res)
+# print(validation_res,"\n")
+# print(summ,"\n")
+
+
+#File-Handling#######################################################################################################################
+# with open("employees.txt", "r") as file:
+#     data = file.readlines()
+
+#22D#################################################################################################################################
+# def create_booking(**kwargs):
+#     booking_id=kwargs.get("booking_id")
+#     guest_name=kwargs.get("guest_name")
+#     room_price=kwargs.get("room_price")
+#     room_type=kwargs.get("room_type","Standard")
+#     service_charge=kwargs.get("service_charge",0)
+#     if booking_id is None or guest_name is None or room_price is None:
+#         raise ValueError("Mandatory attributes cannot be missing")
+#     if room_price<=0:
+#         raise ValueError("room_price cannot be zero or less")
+#     if service_charge < 0:
+#         raise ValueError("service_charge cannot be less than zero")
+#     if room_type not in ("Standard","Deluxe","Suite"):
+#         raise ValueError("Invalid room type")
+#     booking_info = {
+#         "booking_id":booking_id,
+#         "guest_name":guest_name,
+#         "room_price":room_price,
+#         "room_type":room_type,
+#         "service_charge":service_charge
+#     }
+#     return booking_info
+
+# def calculate_booking_amount(booking):
+#     total_amount = booking["room_price"] + booking["service_charge"]
+#     return total_amount
+
+# def process_bookings(data):
+#     bookings_processed=0
+#     booking_results = []
+#     pass_count=0
+#     error_count=0
+#     for val in data:
+#         try:
+#             booking = create_booking(**val)
+#             total_booking_amount = calculate_booking_amount(booking)
+#             status = "PASS"
+#             error_message = None
+#             pass_count+=1
+#         except ValueError as e:
+#             total_booking_amount = None
+#             status = "ERROR"
+#             error_message = str(e)
+#             error_count+=1
+#         finally:
+#             bookings_processed+=1
+#         booking_results.append({"booking_id":val.get("booking_id"),
+#                             "guest_name":val.get("guest_name"),
+#                             "total_amount":total_booking_amount,
+#                             "status":status,
+#                             "error_message":error_message})
+#     successful_booking_ids = [x["booking_id"] for x in booking_results if x["status"] == "PASS"]
+#     error_booking_ids = [x["booking_id"] for x in booking_results if x["status"] == "ERROR"]
+#     booking_amount_map = {x["booking_id"]:x["total_amount"] for x in booking_results if x["status"] == "PASS"}
+
+#     summary = {
+#         "total_processed":bookings_processed,
+#         "pass_count":pass_count,
+#         "error_count":error_count,
+#         "successful_booking_ids":successful_booking_ids,
+#         "error_booking_ids":error_booking_ids,
+#         "booking_amount_map":booking_amount_map
+#     }
+
+#     return booking_results, summary
+
+# booking_data = [
+#     {
+#         "booking_id": 101,
+#         "guest_name": "Manish",
+#         "room_price": 3000
+#     },
+#     {
+#         "booking_id": 102,
+#         "guest_name": "Rahul",
+#         "room_price": 5000,
+#         "room_type": "Deluxe",
+#         "service_charge": 500
+#     },
+#     {
+#         "booking_id": 103,
+#         "guest_name": "Priya",
+#         "room_price": -2000
+#     },
+#     {
+#         "booking_id": 104,
+#         "guest_name": "Amit",
+#         "room_price": 4000,
+#         "room_type": "Luxury"
+#     },
+#     {
+#         "booking_id": 105,
+#         "guest_name": "Neha",
+#         "room_price": 6000,
+#         "room_type": "Suite",
+#         "service_charge": -100
+#     },
+#     {
+#         "booking_id": 106,
+#         "guest_name": "Sneha",
+#         "room_price": 3500,
+#         "service_charge": 200
+#     }
+# ]
+
+# bookresult,summ=process_bookings(booking_data)
+# print(bookresult,"\n")
+# print(summ,"\n")
+
+
 #22C#################################################################################################################################
-def create_payment(**kwargs):
-    payment_id=kwargs("payment_id")
-    customer_name=kwargs.get("customer_name")
-    amount=kwargs.get("amount")
-    payment_method=kwargs.get("payment_method","UPI")
-    transaction_fee=kwargs.get("transaction_fee",0)
-    if payment_id is None or customer_name is None or amount is None:
-        raise ValueError("One of the mandatory attribute is missing")
-    if amount<=0:
-        raise ValueError("Payment amount must be greater than zero")
-    if transaction_fee<=0:
-        raise ValueError("transaction_fee must be greater than zero")
-    if payment_method not in ("UPI","CARD","NETBANKING"):
-        raise ValueError("Not allowed payment method")
-    payment_details={
-        "payment_id":payment_id,
-        "customer_name":customer_name,
-        "amount":amount,
-        "payment_method":payment_method,
-        "transaction_fee":transaction_fee,
-    }
+# def create_payment(**kwargs):
+#     payment_id=kwargs.get("payment_id")
+#     customer_name=kwargs.get("customer_name")
+#     amount=kwargs.get("amount")
+#     payment_method=kwargs.get("payment_method","UPI")
+#     transaction_fee=kwargs.get("transaction_fee",0)
+#     if payment_id is None or customer_name is None or amount is None:
+#         raise ValueError("One of the mandatory attribute is missing")
+#     if amount<=0:
+#         raise ValueError("Payment amount must be greater than zero")
+#     if transaction_fee<0:
+#         raise ValueError("Transaction fee cannot be negative")
+#     if payment_method not in ("UPI","CARD","NETBANKING"):
+#         raise ValueError("Not allowed payment method")
+#     payment_details={
+#         "payment_id":payment_id,
+#         "customer_name":customer_name,
+#         "amount":amount,
+#         "payment_method":payment_method,
+#         "transaction_fee":transaction_fee,
+#     }
 
-    return payment_details
+#     return payment_details
 
-def calculate_final_payment(payment):
-    final_payment=payment["amount"]*payment["transaction_fee"]
-    return final_payment
+# def calculate_final_payment(payment):
+#     final_payment=payment["amount"] + payment["transaction_fee"]
+#     return final_payment
 
-def process_payment(data):
-    processed_payment=0
-    pass_count=0
-    error_count=0
-    payment_results = []
-    for val in data:
-        try:
-            create_payment(payment_id=val.get("payment_id"),customer_name=val.get("customer_name"),amount=val.get("amount"),
-                           payment_method=val.get("payment_method"),transaction_fee=val.get("transaction_fee"))
-            final_amount = calculate_final_payment(create_payment(payment_id=val["payment_id"],customer_name=val["customer_name"],amount=val["amount"],
-                                       payment_method=val["payment_method"],transaction_fee=val["transaction_fee"]))
-            error_message = None
-            status="PASS"
-            pass_count+=1
-        except (ValueError, TypeError) as e:
-            error_message = str(e)
-            final_amount = None
-            status="ERROR"
-            error_count+=1
-        finally:
-            processed_payment+=1
-        payment_results.append({"payment_id":val.get("payment_id"),
-                "customer_name":val.get("customer_name"),
-                "amount":val.get("amount"),
-                "payment_method":val.get("payment_method"),
-                "transaction_fee":val.get("transaction_fee"),
-                "final_amount":final_amount,
-                "status":status,
-                "error_message":error_message})        
-    successful_payment_ids = [x["payment_id"] for x in payment_results if x["status"] == "PASS"]
-    error_payment_ids = [x["payment_id"] for x in payment_results if x["status"] == "ERROR"]
-    payment_amount_map = {x["payment_id"]:x["amount"] for x in payment_results if x["status"] == "PASS"}
-    summary = {
-        "total_processed":processed_payment,
-        "pass_count":pass_count,
-        "error_count":error_count,
-        "successful_payment_ids":successful_payment_ids,
-        "error_payment_ids":error_payment_ids,
-        "payment_amount_map":payment_amount_map
-    }
-    return payment_results, summary
+# def process_payment(data):
+#     processed_payment=0
+#     pass_count=0
+#     error_count=0
+#     payment_results = []
+#     for val in data:
+#         try:
+#             payment = create_payment(**val)
+#             final_amount = calculate_final_payment(payment)
+#             error_message = None
+#             status="PASS"
+#             pass_count+=1
+#         except (ValueError, TypeError) as e:
+#             error_message = str(e)
+#             final_amount = None
+#             status="ERROR"
+#             error_count+=1
+#         finally:
+#             processed_payment+=1
+#         payment_results.append({"payment_id":val.get("payment_id"),
+#                 "customer_name":val.get("customer_name"),
+#                 "payment_method":val.get("payment_method"),
+#                 "final_amount":final_amount,
+#                 "status":status,
+#                 "error_message":error_message})        
+#     successful_payment_ids = [x["payment_id"] for x in payment_results if x["status"] == "PASS"]
+#     error_payment_ids = [x["payment_id"] for x in payment_results if x["status"] == "ERROR"]
+#     payment_amount_map = {x["payment_id"]:x["final_amount"] for x in payment_results if x["status"] == "PASS"}
+    
+#     summary = {
+#         "total_processed":processed_payment,
+#         "pass_count":pass_count,
+#         "error_count":error_count,
+#         "successful_payment_ids":successful_payment_ids,
+#         "error_payment_ids":error_payment_ids,
+#         "payment_amount_map":payment_amount_map
+#     }
+#     return payment_results, summary
 
-payment_data = [
-    {"payment_id": 101, "customer_name": "Manish",
-     "amount": 5000, "payment_method": "UPI"},
+# payment_data = [
+#     {"payment_id": 101, "customer_name": "Manish",
+#      "amount": 5000, "payment_method": "UPI"},
 
-    {"payment_id": 102, "customer_name": "Rahul",
-     "amount": 8000, "payment_method": "CARD",
-     "transaction_fee": 100},
+#     {"payment_id": 102, "customer_name": "Rahul",
+#      "amount": 8000, "payment_method": "CARD",
+#      "transaction_fee": 100},
 
-    {"payment_id": 103, "customer_name": "Amit",
-     "amount": -2000, "payment_method": "UPI"},
+#     {"payment_id": 103, "customer_name": "Amit",
+#      "amount": -2000, "payment_method": "UPI"},
 
-    {"payment_id": 104, "customer_name": "Priya",
-     "amount": 3000, "payment_method": "CASH"},
+#     {"payment_id": 104, "customer_name": "Priya",
+#      "amount": 3000, "payment_method": "CASH"},
 
-    {"payment_id": 105, "customer_name": "Neha",
-     "amount": 0, "payment_method": "UPI"},
+#     {"payment_id": 105, "customer_name": "Neha",
+#      "amount": 0, "payment_method": "UPI"},
 
-    {"payment_id": 106, "customer_name": "Sneha",
-     "amount": 6000, "transaction_fee": -50},
+#     {"payment_id": 106, "customer_name": "Sneha",
+#      "amount": 6000, "transaction_fee": -50},
 
-    {"payment_id": 107, "customer_name": "Vijay",
-     "amount": 4500, "payment_method": "NETBANKING"}
-]
+#     {"payment_id": 107, "customer_name": "Vijay",
+#      "amount": 4500, "payment_method": "NETBANKING"}
+# ]
 
-res,summ=process_payment(payment_data)
-print(res,"\n")
-print(summ,"\n")
+# res,summ=process_payment(payment_data)
+# print(res,"\n")
+# print(summ,"\n")
 
 
 #22B#################################################################################################################################
@@ -585,50 +827,50 @@ print(summ,"\n")
 #     return validation_results, summary
 
 #20-Incorrect#########################################################################################################################
-pipeline_data = [
-    {"source": "ServiceNow", "source_count": "10000", "target_count": "10000"},
-    {"source": "Qualtrics", "source_count": "8000", "target_count": "7950"},
-    {"source": "Ramco", "source_count": "ABC", "target_count": "5000"},
-    {"source": "SharePoint", "source_count": "3000", "target_count": None},
-    {"source": "Workday", "source_count": "-500", "target_count": "500"},
-    {"source": "Salesforce", "source_count": "6000", "target_count": "6000"}
-]
+# pipeline_data = [
+#     {"source": "ServiceNow", "source_count": "10000", "target_count": "10000"},
+#     {"source": "Qualtrics", "source_count": "8000", "target_count": "7950"},
+#     {"source": "Ramco", "source_count": "ABC", "target_count": "5000"},
+#     {"source": "SharePoint", "source_count": "3000", "target_count": None},
+#     {"source": "Workday", "source_count": "-500", "target_count": "500"},
+#     {"source": "Salesforce", "source_count": "6000", "target_count": "6000"}
+# ]
 
-def validate_pipeline_counts(data):
-    try:
-        source_cnt = [int(x["source_count"]) for x in data]
-        target_cnt = [int(x["target_count"]) for x in data]
-    except ValueError:
-        print("value cannot be converted into an integer")
-    except TypeError:
-        print("value is None or an unsupported type")
-    pass_count=0
-    fail_count=0
-    error_records = [x for x in data if x["source_count"]]
+# def validate_pipeline_counts(data):
+#     try:
+#         source_cnt = [int(x["source_count"]) for x in data]
+#         target_cnt = [int(x["target_count"]) for x in data]
+#     except ValueError:
+#         print("value cannot be converted into an integer")
+#     except TypeError:
+#         print("value is None or an unsupported type")
+#     pass_count=0
+#     fail_count=0
+#     error_records = [x for x in data if x["source_count"]]
     
-    for val in source_cnt:
-        diff = abs(source_cnt - target_cnt)
-        if diff==0:
-            pass_count+=1
-        else:
-            fail_count+=1
-        return "PASS" if diff==0 else "FAIL"
+#     for val in source_cnt:
+#         diff = abs(source_cnt - target_cnt)
+#         if diff==0:
+#             pass_count+=1
+#         else:
+#             fail_count+=1
+#         return "PASS" if diff==0 else "FAIL"
 
-    validation_results = [x for x in data]
-    # for val in data:
-    #     validation_results = [
-    #         {"source":data["source"]},
-    #         {"status":data["status"]},
-    #         {"difference":data["diff"]},
-    #         {""}
-    #    ]
+#     validation_results = [x for x in data]
+#     # for val in data:
+#     #     validation_results = [
+#     #         {"source":data["source"]},
+#     #         {"status":data["status"]},
+#     #         {"difference":data["diff"]},
+#     #         {""}
+#     #    ]
 
-    total_pipelines=len(data)
-    pass_count
+#     total_pipelines=len(data)
+#     pass_count
 
 
 
-#Try-Catch-Learning##################################################################################################################
+#Try-Catch-Try-Except-Learning#######################################################################################################
 # try:
 #     result = 100 / 0
 # except ZeroDivisionError:

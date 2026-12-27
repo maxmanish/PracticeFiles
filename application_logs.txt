@@ -1,0 +1,8 @@
+101,INFO,Login successful
+102,ERROR,Database connection failed
+103,WARNING,High memory usage
+ABC,INFO,Application started
+105,INVALID,Unknown event
+106,ERROR,File not found
+107,INFO
+108,WARNING,Disk space low
