@@ -1,24 +1,378 @@
-#21##################################################################################################################################
-incident_data = [
-    '{"incident_id": 1001, "priority": "1", "status": "Open"}',
-    '{"incident_id": 1002, "priority": "2", "status": "Closed"}',
-    '{"incident_id": 1003, "priority": "ABC", "status": "Open"}',
-    '{"incident_id": 1004, "priority": "3", "status": ""}',
-    '{"incident_id": 1005, "priority": "5", "status": "In Progress"}',
-    '{"incident_id": 1006, "priority": "-1", "status": "Open"}',
-    '{"incident_id": 1007, "priority": "2", "status": "Resolved"}',
-    '{"incident_id": 1008, "priority": "4", "status": "Invalid"}',
-    '{"incident_id": 1009, "priority": "3", "status": "Closed"'
-]
-
-import json
-
-def validate_incidents(data):
-    try:
-        jsonparse={
-            json.loads(data)
+#22C#################################################################################################################################
+def create_payment(**kwargs):
+    payment_id=kwargs("payment_id")
+    customer_name=kwargs.get("customer_name")
+    amount=kwargs.get("amount")
+    payment_method=kwargs.get("payment_method","UPI")
+    transaction_fee=kwargs.get("transaction_fee",0)
+    if payment_id is None or customer_name is None or amount is None:
+        raise ValueError("One of the mandatory attribute is missing")
+    if amount<=0:
+        raise ValueError("Payment amount must be greater than zero")
+    if transaction_fee<=0:
+        raise ValueError("transaction_fee must be greater than zero")
+    if payment_method not in ("UPI","CARD","NETBANKING"):
+        raise ValueError("Not allowed payment method")
+    payment_details={
+        "payment_id":payment_id,
+        "customer_name":customer_name,
+        "amount":amount,
+        "payment_method":payment_method,
+        "transaction_fee":transaction_fee,
     }
 
+    return payment_details
+
+def calculate_final_payment(payment):
+    final_payment=payment["amount"]*payment["transaction_fee"]
+    return final_payment
+
+def process_payment(data):
+    processed_payment=0
+    pass_count=0
+    error_count=0
+    payment_results = []
+    for val in data:
+        try:
+            create_payment(payment_id=val.get("payment_id"),customer_name=val.get("customer_name"),amount=val.get("amount"),
+                           payment_method=val.get("payment_method"),transaction_fee=val.get("transaction_fee"))
+            final_amount = calculate_final_payment(create_payment(payment_id=val["payment_id"],customer_name=val["customer_name"],amount=val["amount"],
+                                       payment_method=val["payment_method"],transaction_fee=val["transaction_fee"]))
+            error_message = None
+            status="PASS"
+            pass_count+=1
+        except (ValueError, TypeError) as e:
+            error_message = str(e)
+            final_amount = None
+            status="ERROR"
+            error_count+=1
+        finally:
+            processed_payment+=1
+        payment_results.append({"payment_id":val.get("payment_id"),
+                "customer_name":val.get("customer_name"),
+                "amount":val.get("amount"),
+                "payment_method":val.get("payment_method"),
+                "transaction_fee":val.get("transaction_fee"),
+                "final_amount":final_amount,
+                "status":status,
+                "error_message":error_message})        
+    successful_payment_ids = [x["payment_id"] for x in payment_results if x["status"] == "PASS"]
+    error_payment_ids = [x["payment_id"] for x in payment_results if x["status"] == "ERROR"]
+    payment_amount_map = {x["payment_id"]:x["amount"] for x in payment_results if x["status"] == "PASS"}
+    summary = {
+        "total_processed":processed_payment,
+        "pass_count":pass_count,
+        "error_count":error_count,
+        "successful_payment_ids":successful_payment_ids,
+        "error_payment_ids":error_payment_ids,
+        "payment_amount_map":payment_amount_map
+    }
+    return payment_results, summary
+
+payment_data = [
+    {"payment_id": 101, "customer_name": "Manish",
+     "amount": 5000, "payment_method": "UPI"},
+
+    {"payment_id": 102, "customer_name": "Rahul",
+     "amount": 8000, "payment_method": "CARD",
+     "transaction_fee": 100},
+
+    {"payment_id": 103, "customer_name": "Amit",
+     "amount": -2000, "payment_method": "UPI"},
+
+    {"payment_id": 104, "customer_name": "Priya",
+     "amount": 3000, "payment_method": "CASH"},
+
+    {"payment_id": 105, "customer_name": "Neha",
+     "amount": 0, "payment_method": "UPI"},
+
+    {"payment_id": 106, "customer_name": "Sneha",
+     "amount": 6000, "transaction_fee": -50},
+
+    {"payment_id": 107, "customer_name": "Vijay",
+     "amount": 4500, "payment_method": "NETBANKING"}
+]
+
+res,summ=process_payment(payment_data)
+print(res,"\n")
+print(summ,"\n")
+
+
+#22B#################################################################################################################################
+# def calculate_total_expenses(*args):
+#     if len(args)==0:
+#         return 0
+#     else:
+#         total=0
+#         for val in args:
+#             if val < 0:
+#                 raise ValueError("Negative expenses not acceptable")
+#             total=total+val
+#         return total
+
+# def create_reimbursement(**kwargs):
+#     if kwargs.get("emp_id") is None or kwargs.get("emp_name") is None or kwargs.get("expense_amount") is None:
+#         raise ValueError("One of the mandatory attribute is missing")
+#     else:
+#         emp_id=kwargs.get("emp_id")
+#         emp_name=kwargs.get("emp_name")
+#         if kwargs.get("expense_amount") < 0:
+#             raise ValueError("expense_amount cannot be negative")
+#         else:
+#             expense_amount=kwargs.get("expense_amount")
+
+#         if kwargs.get("reimbursement_limit") is None:
+#             reimbursement_limit=5000
+#         elif kwargs.get("reimbursement_limit") < 0:
+#             raise ValueError("reimbursement_limit cannot be negative")
+#         else:
+#             reimbursement_limit=kwargs.get("reimbursement_limit")
+#         department=kwargs.get("department")
+#         expense_type=kwargs.get("expense_type")
+#         reimbursement = {
+#             "emp_id":emp_id,
+#             "emp_name":emp_name,
+#             "expense_amount":expense_amount,
+#             "reimbursement_limit":reimbursement_limit,
+#             "department":department,
+#             "expense_type":expense_type,
+#         }
+#         return reimbursement
+
+# def calculate_reimbursement(employee):
+#     expense=employee.get("expense_amount") #employee["expense_amount"]
+#     limit=employee.get("reimbursement_limit") #employee["reimbursement_limit"]
+#     if expense <= limit:
+#         approved_amount = expense
+#     else:
+#         approved_amount = limit
+#     #approved_amount = min(expense, limit)
+#     return approved_amount
+
+# em1 = create_reimbursement(emp_id=101,emp_name="Manish",expense_amount=4500,reimbursement_limit=5000)
+# em2 = create_reimbursement(emp_id=102,emp_name="Rahul",expense_amount=8000,reimbursement_limit=6000)
+# em3 = create_reimbursement(emp_id=103,emp_name="Priya",expense_amount=3000)
+# employees=[em1,em2,em3]
+
+# approved_amounts = [calculate_reimbursement(x) for x in employees]
+# reimbursement_map = {
+#     x["emp_id"]:calculate_reimbursement(x) for x in employees
+# }
+
+# print(approved_amounts)
+# print(reimbursement_map)
+
+
+#22##################################################################################################################################
+# def calculate_cart_total(*args):
+#     #i=0
+#     # if len(args)==0:
+#     #     return 0
+#     # while i < len(args):
+#     #     if args[i]<0:
+#     #         raise ValueError("Negative prices not acceptable")
+#     #     else:
+#     #         summ=summ+args[i]
+#     #     i+=1
+#     # return summ
+
+#     summ=0
+#     for price in args:
+#         if price < 0:
+#             raise ValueError("Negative prices not acceptable")
+#         summ += price
+#     return summ
+
+# def create_product(**kwargs):
+#     product_id = kwargs.get("product_id")
+#     product_name = kwargs.get("product_name")
+#     price = kwargs.get("price")
+#     brand=kwargs.get("brand")
+#     category=kwargs.get("category")
+#     discount=0 if kwargs.get("discount") is None else kwargs.get("discount")
+#     if product_id is None or product_name is None or price is None:
+#         raise ValueError("One of the mandatory fields is missing")
+#     elif price < 0:
+#         raise ValueError("Product price is negative")
+#     elif discount < 0 or discount > 100:
+#         raise ValueError("Discount is outside the range 0-100")
+#     product_details = {
+#         "product_id":product_id,
+#         "product_name":product_name,
+#         "price":price,
+#         "brand":brand,
+#         "category":category,
+#         "discount":discount
+#     }
+#     return product_details
+
+# def calculate_discounted_price(product):
+#     final_price=product.get("price") - (product.get("price")*product.get("discount")/100)
+#     return final_price
+
+
+# cart1 = calculate_cart_total(1500,2000,3500,500)
+# prod1 = create_product(product_id=101,product_name="Laptop",price=50000,brand="Dell",category="Electronics",discount=10)
+# prod2 = create_product(product_id=102,product_name="Keyboard",price=2000,brand="Logitech")
+# prods = [prod1,prod2]
+
+# #discounted_price = calculate_discounted_price(prod1)
+# discounted_prices = [calculate_discounted_price(x) for x in prods]
+
+# print("Cart total value is:",cart1)
+# print("Product details of:",prod1.get("product_name"),prod1)
+# print("Product details of:",prod1.get("product_name"),prod2)
+
+# print("Discounted final prices:",discounted_prices)
+
+
+#21B#################################################################################################################################
+# import json
+# def validate_attendance(data):
+#     validate_result=[]
+#     pass_count = 0
+#     fail_count = 0
+#     error_count = 0
+#     total_processed = 0
+#     for val in data:
+#         emp_id = None
+#         hours = None
+#         status = None
+#         try:
+#             attendata=json.loads(val)
+#             emp_id = attendata["emp_id"]
+#             hours = int(attendata["hours"])
+#             status = attendata["status"]
+#         except (json.JSONDecodeError, TypeError, KeyError, ValueError) as e:
+#             validation_status = "ERROR"
+#             hours = None
+#             error_message = str(e)
+#             error_count+=1
+#         else:
+#             error_message = None
+#             if 0 <= hours <= 12 and status in ("Present","Absent","Leave"):
+#                 pass_count+=1
+#                 validation_status = "PASS"
+#             else:
+#                 fail_count+=1
+#                 validation_status = "FAIL"
+#         finally:
+#             total_processed+=1
+#         validate_result.append({"emp_id":emp_id,"hours":hours,"status":status,"validation_status":validation_status,"error_message":error_message})
+    
+#     passed_employee_ids=[x["emp_id"] for x in validate_result if x["validation_status"]=="PASS" and x["emp_id"] is not None]
+#     failed_employee_ids=[x["emp_id"] for x in validate_result if x["validation_status"]=="FAIL" and x["emp_id"] is not None]
+#     error_employee_ids=[x["emp_id"] for x in validate_result if x["validation_status"]=="ERROR" and x["emp_id"] is not None]
+#     employee_hours_map={x["emp_id"]:x["hours"] for x in validate_result if x["validation_status"]=="PASS" and x["emp_id"] is not None}
+
+#     summary = {
+#         "total_processed": total_processed,
+#         "pass_count": pass_count,
+#         "fail_count": fail_count,
+#         "error_count": error_count,
+#         "passed_employee_ids":passed_employee_ids,
+#         "failed_employee_ids":failed_employee_ids,
+#         "error_employee_ids":error_employee_ids,
+#         "employee_hours_map":employee_hours_map
+#     }
+
+#     return validate_result, summary
+
+# attendance_data = [
+#     '{"emp_id": 101, "hours": "8", "status": "Present"}',
+#     '{"emp_id": 102, "hours": "9", "status": "Present"}',
+#     '{"emp_id": 103, "hours": "ABC", "status": "Present"}',
+#     '{"emp_id": 104, "hours": "7", "status": ""}',
+#     '{"emp_id": 105, "hours": "15", "status": "Present"}',
+#     '{"emp_id": 106, "hours": "-2", "status": "Present"}',
+#     '{"emp_id": 107, "hours": "0", "status": "Absent"}',
+#     '{"emp_id": 108, "hours": "8", "status": "Invalid"}',
+#     '{"emp_id": 109, "hours": "8", "status": "Present"'
+# ]
+
+# val_res,summ = validate_attendance(attendance_data)
+# print(val_res,"\n")
+# print(summ,"\n")
+
+
+#21##################################################################################################################################
+# import json
+# def validate_incidents(data):
+#     validate_results = []
+#     total_processed=0
+#     pass_count = 0
+#     fail_count = 0
+#     error_count = 0
+#     for val in data:
+#         incident_id = None
+#         priority = None
+#         status = None
+#         try:
+#             incidentdata=json.loads(val)
+#             incident_id = incidentdata["incident_id"]
+#             priority = int(incidentdata["priority"])
+#             # if priority < 0:
+#             #     raise ValueError("priority cannot be negative")
+#             status = incidentdata["status"]
+#         except (json.JSONDecodeError, ValueError, TypeError, KeyError) as e:
+#             priority = None
+#             #status = incidentdata["status"]
+#             validation_status = "ERROR"
+#             error_count+=1
+#             error_message = str(e)
+#         else:
+#             error_message = None
+#             if 1 <= priority <= 5 and status in ("Open","Closed","In Progress","Resolved"):
+#                 validation_status = "PASS"
+#                 pass_count+=1
+#             else:
+#                 validation_status = "FAIL"
+#                 fail_count+=1
+#             # if status in ("Open","Closed","In Progress","Resolved"):
+#             #     validation_status = "PASS"
+#             # else:
+#             #     validation_status = "FAIL"
+#         finally:
+#             total_processed+=1
+#         validate_results.append({"incident_id":incident_id,
+#                                 "priority":priority,
+#                                 "status":status,
+#                                 "validation_status":validation_status,
+#                                 "error_message":error_message})
+
+#     passed_incident_ids = [x["incident_id"] for x in validate_results if x["validation_status"] == "PASS"]
+#     failed_incident_ids = [x["incident_id"] for x in validate_results if x["validation_status"] == "FAIL"]
+#     error_incident_ids = [x["incident_id"] for x in validate_results if x["validation_status"] == "ERROR" and x["incident_id"] is not None]
+#     incident_priority_map = {x["incident_id"]:x["priority"] for x in validate_results if x["validation_status"] == "PASS"}
+
+#     summary={
+#         "total_processed":total_processed,
+#         "pass_count":pass_count,
+#         "fail_count":fail_count,
+#         "error_count":error_count,
+#         "passed_incident_ids":passed_incident_ids,
+#         "failed_incident_ids":failed_incident_ids,
+#         "error_incident_ids":error_incident_ids,
+#         "incident_priority_map":incident_priority_map
+#     }
+
+#     return validate_results, summary
+
+# incident_data = [
+#     '{"incident_id": 1001, "priority": "1", "status": "Open"}',
+#     '{"incident_id": 1002, "priority": "2", "status": "Closed"}',
+#     '{"incident_id": 1003, "priority": "ABC", "status": "Open"}',
+#     '{"incident_id": 1004, "priority": "3", "status": ""}',
+#     '{"incident_id": 1005, "priority": "5", "status": "In Progress"}',
+#     '{"incident_id": 1006, "priority": "-1", "status": "Open"}',
+#     '{"incident_id": 1007, "priority": "2", "status": "Resolved"}',
+#     '{"incident_id": 1008, "priority": "4", "status": "Invalid"}',
+#     '{"incident_id": 1009, "priority": "3", "status": "Closed"'
+# ]
+
+# val_res,summ = validate_incidents(incident_data)
+# print(val_res,"\n")
+# print(summ,"\n")
 
 
 #Concept#############################################################################################################################
