@@ -1,79 +1,425 @@
+#30##################################################################################################################################
+
+
+
+#Decorators##########################################################################################################################
+#A decorator is a function that adds extra functionality to another function without modifying its original code
+# def my_decorator1(func1):
+
+#     def wrapper1():
+#         print("Before function execution")
+#         func1()
+#         print("After function execution")
+
+#     return wrapper1
+
+# @my_decorator1
+# def greet():
+#     print("Hello Manish")
+
+# greet()
+
+#######################################
+def my_decorator1(func):
+
+    print("Inside decorator")
+
+    def wrapper1():
+        print("Inside wrapper")
+        func()
+
+    return wrapper1
+
+
+@my_decorator1
+def greet():
+    print("Hello Manish")
+#greet = my_decorator1(greet)
+
+greet()
+
+
+#29C#################################################################################################################################
+# import logging
+# logging.basicConfig(
+#     level=logging.INFO,
+#     format="%(levelname)s - %(message)s"
+# )
+
+# food_orders = [
+#     {"order_id": 101, "customer": "Manish", "amount": 1200},
+#     {"order_id": 102, "customer": "Rahul", "amount": 500},
+#     {"order_id": 103, "customer": "Amit", "amount": -200},
+#     {"order_id": 104, "customer": "Priya", "amount": 1800},
+#     {"order_id": 105, "customer": "Neha", "amount": None},
+#     {"order_id": 106, "customer": "Sneha", "amount": 0},
+#     {"order_id": 107, "customer": "Vijay", "amount": 2500},
+#     {"order_id": 108, "customer": "Karan", "amount": 700}
+# ]
+
+# def get_valid_orders(orders):
+#     for order in orders:
+#         order_id = order.get("order_id")
+#         amount = order.get("amount")
+#         try:
+#             if amount is None:
+#                 logging.warning("Amount cannot be None - OrderID: %s",order_id)
+#                 continue
+#             if amount <= 0:
+#                 raise ValueError("Amount cannot be zero or less")
+#         except ValueError as e:
+#             logging.error("Invalid order %s",e)
+#         else:
+#             logging.info("Valid order %s", order_id)
+#             yield order
+
+# def calculate_average_order(orders):
+#     total_amount = 0
+#     valid_order_cnt = 0
+#     for valid_order in get_valid_orders(orders):
+#         total_amount = total_amount + valid_order.get("amount")
+#         valid_order_cnt += 1
+#     return total_amount/valid_order_cnt if valid_order_cnt > 0 else 0
+
+# def get_high_value_orders(orders, threshold):
+#     for val_order in get_valid_orders(orders):
+#         if val_order.get("amount") > threshold:
+#             yield val_order
+
+
+
+# gen1 = get_valid_orders(food_orders)
+# first_valid_order = next(gen1)
+# second_valid_order = next(gen1)
+
+# gen2 = get_valid_orders(food_orders)
+# first_valid_order_gen2 = next(gen2)
+# # the second generator gen2 will start the generator function from beginning and will return the first valid order
+
+# for val in gen1:
+#     print("Next valid order:",val)
+
+# try:
+#     next(gen1)
+#     #raise StopIteration("the generator is exhausted") # no need to raise this exception manually
+# except StopIteration:
+#     logging.warning("Generator is exhausted")
+
+# average = calculate_average_order(food_orders)
+
+# for order in get_high_value_orders(food_orders, 1000):
+#     print("High-value order:", order)
+
+
+#29B#################################################################################################################################
+# import logging
+# logging.basicConfig(
+#     level=logging.INFO,
+#     format="%(levelname)s - %(message)s"
+# )
+
+# def get_valid_employees(employees):
+#     for employee in employees:
+#         try:
+#             emp_id = employee.get("emp_id")
+#             rating = employee.get("rating")
+#             if rating is None:
+#                 logging.warning("Invalid rating for %s",emp_id)
+#                 logging.warning("Rating cannot be None %s",rating)
+#                 continue
+#             if rating < 1 or rating > 5:
+#                 logging.warning("Invalid rating for %s",emp_id)
+#                 raise ValueError("Ratings outside 1 to 5 not allowed")
+#             else:
+#                 logging.info("valid employee: %s",emp_id)
+#                 yield employee
+#         except ValueError as e:
+#             logging.error("Invalid rating: %s",e)
+
+# def calculate_average_rating(employees):
+#     valid_ratings = 0
+#     valid_employee_count = 0
+#     for valid_emp in get_valid_employees(employees):
+#         valid_ratings = valid_ratings + valid_emp.get("rating")
+#         valid_employee_count += 1
+#     if valid_employee_count == 0:
+#         return 0
+#     else:
+#         average_rating = valid_ratings/valid_employee_count
+#         return average_rating
+
+# def get_top_performers(employees):
+#     for valid_emp in get_valid_employees(employees):
+#         if valid_emp.get("rating") == 4 or valid_emp.get("rating") == 5:
+#             yield valid_emp
+
+# employees = [
+#     {"emp_id": 101, "name": "Manish", "rating": 5},
+#     {"emp_id": 102, "name": "Rahul", "rating": 3},
+#     {"emp_id": 103, "name": "Amit", "rating": -1},
+#     {"emp_id": 104, "name": "Priya", "rating": 4},
+#     {"emp_id": 105, "name": "Neha", "rating": None},
+#     {"emp_id": 106, "name": "Sneha", "rating": 6},
+#     {"emp_id": 107, "name": "Vijay", "rating": 2},
+#     {"emp_id": 108, "name": "Karan", "rating": 5}
+# ]
+
+# print("Average rating of valid employees:",calculate_average_rating(employees))
+
+# for val in get_top_performers(employees):
+#     print("Top performers:",val)
+
+# gen1 = get_valid_employees(employees)
+# first_employee = next(gen1)
+# second_employee = next(gen1)
+
+# gen2 = get_valid_employees(employees)
+# first_employee_gen2 = next(gen2)
+# # gen2 is a new generator object with its own execution state. Therefore, it starts yielding from the first valid employee.
+
+
+#29##################################################################################################################################
+# import logging
+
+# logging.basicConfig(
+#     level=logging.INFO,
+#     format="%(levelname)s - %(message)s"
+# )
+
+# orders = [
+#     {"order_id": 101, "customer": "Manish", "amount": 5000},
+#     {"order_id": 102, "customer": "Rahul", "amount": -2000},
+#     {"order_id": 103, "customer": "Priya", "amount": 8000},
+#     {"order_id": 104, "customer": "Amit", "amount": 0},
+#     {"order_id": 105, "customer": "Neha", "amount": 6000},
+#     {"order_id": 106, "customer": "Sneha", "amount": None},
+#     {"order_id": 107, "customer": "Vijay", "amount": 3000}
+# ]
+
+# def get_valid_orders(orders):
+
+#     for order in orders:
+#         try:
+#             # TO DO 1: Extract order_id and amount
+#             #order_id=order.get("order_id")
+#             amount=order.get("amount")
+
+#             # TO DO 2: Handle amount = None
+#             # Log a warning and skip the order
+#             if amount is None:
+#                 logging.warning("Amount cannot be None")
+#                 continue
+
+#             # TO DO 3: Validate amount
+#             # Raise ValueError if amount <= 0
+#             if amount <= 0:
+#                 raise ValueError("Amount cannot be zero or less")
+            
+#         # TO DO 4: Handle exceptions
+#         # Log invalid orders and continue processing
+#         except ValueError as e:
+#             logging.error("Invalid amount values %s",e)
+
+#         # TO DO 5: Use yield to produce valid orders
+#         else:
+#             logging.info("Valid order")
+#             yield order
+
+
+# def calculate_total_sales(orders):
+
+#     total_sales = 0
+
+#     # TO DO 6: Use get_valid_orders()
+#     # to process valid orders
+#     gen = get_valid_orders(orders)
+
+#     for order in gen:
+#         total_sales = total_sales + order["amount"]
+
+#     # TO DO 7: Calculate total sales
+
+#     return total_sales
+
+# tot_sales = calculate_total_sales(orders)
+# print(tot_sales)
+
+
+#Python Generators and yield#########################################################################################################
+#A generator is a special Python function that produces values one at a time using yield. yield pauses a function without losing its execution position
+# def get_numbers():
+#     for num in range(1, 4):
+#         yield num
+
+# for number in get_numbers():
+#     print(number)
+
+
+
+#28##################################################################################################################################
+# import logging
+# logging.basicConfig(
+#     level=logging.INFO,
+#     format="%(levelname)s - %(message)s"    
+# )
+
+# def process_bookings(booking_requests, available_seats):
+#     remaining_seats = available_seats
+#     logging.info("Booking processing starts")
+#     booking_results = []
+#     total_seats_booked = 0
+#     for request in booking_requests:
+#         booking_id = request["booking_id"]
+#         customer = request["customer"]
+#         requested_seats = request["seats"]
+#         try:
+#             if requested_seats is None:
+#                 booking = "SKIPPED"
+#                 logging.warning("Missing seat quantity: Booking skipped as requested seats are None")
+#                 booking_results.append({"booking_id":booking_id,"customer":customer,"seats_requested":requested_seats,
+#                                                             "status":booking,"remaining_seats":remaining_seats,"error_message":None})
+#                 continue
+#             elif requested_seats <= 0:
+#                 raise ValueError("Invalid seat quantity: Negative or zero seat requests not accepted")
+            
+#             elif requested_seats > 6:
+#                 raise ValueError("Invalid seat quantity: More than 6 seat requests not accepted")
+            
+#             elif requested_seats > remaining_seats:
+#                 raise ValueError("Booking limit exceeded: Available seats are insufficient")
+            
+#             else:
+#                 remaining_seats = remaining_seats-requested_seats
+#                 total_seats_booked += requested_seats
+#                 if remaining_seats == 0:
+#                     booking = "CONFIRMED"
+#                     logging.info("Booking confirmed. Seats booked: %s",requested_seats)
+#                     logging.warning("Theatre sold out. Booking processing stopped")
+#                     booking_results.append({"booking_id":booking_id,"customer":customer,"seats_requested":requested_seats,
+#                                             "status":booking,"remaining_seats":remaining_seats,"error_message":None})
+#                     break
+        
+#         except ValueError as e:
+#             error_message = str(e)
+#             logging.error("Invalid value %s",e)
+#             booking = "ERROR"
+#         else:
+#             booking = "CONFIRMED"
+#             logging.info("Booking confirmed. Seats booked: %s",requested_seats)
+#             error_message = None
+
+#         booking_results.append({"booking_id":booking_id,"customer":customer,"seats_requested":requested_seats,
+#                                 "status":booking,"remaining_seats":remaining_seats,"error_message":error_message})
+#     logging.info("Booking processing completed")
+
+#     confirmed_booking_ids = [x["booking_id"] for x in booking_results if x["status"] == "CONFIRMED"]
+#     error_booking_ids = [x["booking_id"] for x in booking_results if x["status"] == "ERROR"]
+#     skipped_booking_ids = [x["booking_id"] for x in booking_results if x["status"] == "SKIPPED"]
+
+#     return booking_results, remaining_seats
+
+# booking_requests = [
+#     {"booking_id": 101, "customer": "Manish", "seats": 4},
+#     {"booking_id": 102, "customer": "Rahul", "seats": -2},
+#     {"booking_id": 103, "customer": "Priya", "seats": 6},
+#     {"booking_id": 104, "customer": "Amit", "seats": 12},
+#     {"booking_id": 105, "customer": "Neha", "seats": None},
+#     {"booking_id": 106, "customer": "Sneha", "seats": 0},
+#     {"booking_id": 107, "customer": "Vijay", "seats": 5},
+#     {"booking_id": 108, "customer": "Karan", "seats": 3},
+#     {"booking_id": 109, "customer": "Anjali", "seats": 2},
+#     {"booking_id": 110, "customer": "Rohit", "seats": 1}
+# ]
+
+# booking_results, remaining_seats = process_bookings(booking_requests, 20)
+# print("Booking results",booking_results,"\n")
+# print("Remaining seats",remaining_seats,"\n")
+
+
 #27##################################################################################################################################
-import logging
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(levelname)s - %(message)s"
-)
+# import logging
+# logging.basicConfig(
+#     level=logging.INFO,
+#     format="%(levelname)s - %(message)s"
+# )
 
-def process_atm_transactions(transactions, initial_balance):
-    remaining_balance = initial_balance
-    logging.info("ATM processing starts")
-    transaction_results = []
+# def process_atm_transactions(transactions, initial_balance):
+#     remaining_balance = initial_balance
+#     logging.info("ATM processing starts")
+#     transaction_results = []
 
-    for txn in transactions:
-        txn_id = txn["txn_id"]
-        amount = txn["amount"]
-        try:
-            if amount is None:
-                logging.warning("Missing transaction amount (None)")
-                status = "SKIPPED"
-                transaction_results.append({"txn_id":txn_id,"amount":amount,"status":status,"remaining_balance":remaining_balance,"error_message":None})
-                continue
+#     for txn in transactions:
+#         txn_id = txn["txn_id"]
+#         amount = txn["amount"]
+#         try:
+#             if amount is None:
+#                 logging.warning("Missing transaction amount (None)")
+#                 status = "SKIPPED"
+#                 transaction_results.append({"txn_id":txn_id,"amount":amount,"status":status,"remaining_balance":remaining_balance,"error_message":None})
+#                 continue
             
-            elif amount <= 0:
-                logging.error("Invalid withdrawal amount: %s",amount)
-                raise ValueError("Negative or zero withdrawal amounts not accepted")
+#             elif amount <= 0:
+#                 logging.error("Invalid withdrawal amount XOXO: %s",amount)
+#                 raise ValueError("Negative or zero withdrawal amounts not accepted")
             
-            elif amount < 100 or amount > 10000:
-                logging.error("Invalid withdrawal amount: %s",amount)
-                raise ValueError("Amounts below ₹100 or exceeding ₹10000 not accepted")
+#             elif amount < 100 or amount > 10000:
+#                 logging.error("Invalid withdrawal amount XAXA: %s",amount)
+#                 raise ValueError("Amounts below ₹100 or exceeding ₹10000 not accepted")
             
-            elif amount > remaining_balance:
-                logging.error("Insufficient balance: %s",remaining_balance)
-                raise ValueError("Insufficient account balance")
+#             elif amount > remaining_balance:
+#                 logging.error("Unable to withdraw HAHA: %s",amount)
+#                 logging.error("Insufficient balance HOHO: %s",remaining_balance)
+#                 raise ValueError("Insufficient account balance")
             
-            elif amount <= remaining_balance:
-                remaining_balance = remaining_balance-amount
-                logging.info("Successful withdrawal: %s",amount)
-                if remaining_balance==0:
-                    logging.warning("Account balance exhausted. ATM processing stopped")
-                    transaction_results.append({"txn_id":txn_id,"amount":amount,"status":"SUCCESS","remaining_balance":remaining_balance,"error_message":None})
-                    break
-        except ValueError as e:
-            error_message = str(e)
-            logging.error("Transaction failed: %s", e)
-            status = "ERROR"
-        else:
-            status = "SUCCESS"
-            error_message = None
+#             else:
+#                 remaining_balance = remaining_balance-amount
+#                 logging.info("Successful withdrawal: %s",amount)
+#                 logging.info("Remaining balance: %s",remaining_balance)
+#                 if remaining_balance==0:
+#                     logging.warning("Account balance exhausted. ATM processing stopped")
+#                     transaction_results.append({"txn_id":txn_id,"amount":amount,"status":"SUCCESS","remaining_balance":remaining_balance,"error_message":None})
+#                     break
+#         except ValueError as e:
+#             error_message = str(e)
+#             logging.error("Transaction failed: %s", e)
+#             status = "ERROR"
+#         else:
+#             status = "SUCCESS"
+#             error_message = None
 
-        transaction_results.append({"txn_id":txn_id,"amount":amount,"status":status,"remaining_balance":remaining_balance,"error_message":error_message})
+#         transaction_results.append({"txn_id":txn_id,"amount":amount,"status":status,"remaining_balance":remaining_balance,"error_message":error_message})
     
-    logging.info("ATM processing completes")
+#     logging.info("ATM processing completes")
 
-    successful_transaction_ids = [x["txn_id"] for x in transaction_results if x["status"] == "SUCCESS"]
-    error_transaction_ids = [x["txn_id"] for x in transaction_results if x["status"] == "ERROR"]
-    skipped_transaction_ids = [x["txn_id"] for x in transaction_results if x["status"] == "SKIPPED"]
+#     successful_transaction_ids = [x["txn_id"] for x in transaction_results if x["status"] == "SUCCESS"]
+#     error_transaction_ids = [x["txn_id"] for x in transaction_results if x["status"] == "ERROR"]
+#     skipped_transaction_ids = [x["txn_id"] for x in transaction_results if x["status"] == "SKIPPED"]
 
-    return transaction_results, remaining_balance
+#     return transaction_results, remaining_balance
 
 
-transactions = [
-    {"txn_id": 101, "amount": 3000},
-    {"txn_id": 102, "amount": -500},
-    {"txn_id": 103, "amount": 15000},
-    {"txn_id": 104, "amount": 5000},
-    {"txn_id": 105, "amount": 0},
-    {"txn_id": 106, "amount": 8000},
-    {"txn_id": 107, "amount": 5000},
-    {"txn_id": 108, "amount": 2000},
-    {"txn_id": 109, "amount": 1000},
-    {"txn_id": 110, "amount": None}
-]
+# transactions = [
+#     {"txn_id": 101, "amount": 3000},
+#     {"txn_id": 102, "amount": -500},
+#     {"txn_id": 103, "amount": 15000},
+#     {"txn_id": 104, "amount": 5000},
+#     {"txn_id": 105, "amount": 0},
+#     {"txn_id": 106, "amount": 8000},
+#     {"txn_id": 107, "amount": 5000},
+#     {"txn_id": 108, "amount": 2000},
+#     {"txn_id": 109, "amount": 1000},
+#     {"txn_id": 110, "amount": None}
+# ]
 
-transaction_results, remaining_balance=process_atm_transactions(transactions,20000)
-print(transaction_results,"\n")
-print(remaining_balance,"\n")
+# # transactions = [
+# #     {"txn_id": 201, "amount": 10000},
+# #     {"txn_id": 202, "amount": 10000},
+# #     {"txn_id": 203, "amount": 1000}
+# # ]
+
+# transaction_results, remaining_balance=process_atm_transactions(transactions,20000)
+# print("Transaction results",transaction_results,"\n")
+# print("Remaining balance",remaining_balance,"\n")
 
 
 #26##################################################################################################################################
